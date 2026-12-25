@@ -14,7 +14,21 @@ import { displayMoneyInput, formatMoney, parseMoney } from './lib/money'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null
+const supabaseUrlIsValid = (() => {
+  if (!supabaseUrl) return false
+  try {
+    const parsed = new URL(supabaseUrl)
+    return ['http:', 'https:'].includes(parsed.protocol) && Boolean(parsed.hostname)
+  } catch { return false }
+})()
+const supabaseConfigMessage = !supabaseUrl
+  ? 'Preencha VITE_SUPABASE_URL com o Project URL mostrado em Connect no painel Supabase.'
+  : !supabaseUrlIsValid
+    ? 'VITE_SUPABASE_URL precisa ser uma URL completa, começando com https://. Copie o Project URL em Connect no painel Supabase.'
+    : !supabaseKey
+      ? 'Preencha VITE_SUPABASE_ANON_KEY com a chave pública publishable ou anon do projeto.'
+      : ''
+const supabase = !supabaseConfigMessage && supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null
 const statuses: OrderStatus[] = ['Novo', 'Em andamento', 'Pronto', 'Entregue', 'Cancelado']
 const weekdays = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']
 const emptyProfile = (): Profile => ({ user_id: '', tailor_name: '', business_name: '', phone: '', address: '', pix_key: '', timezone: 'America/Manaus' })
@@ -261,7 +275,7 @@ export default function App() {
     return dueSort === 'soon' ? left.localeCompare(right) : right.localeCompare(left)
   }), [data.orders, search, statusFilter, dueSort])
 
-  if (!supabase) return <SetupScreen />
+  if (!supabase) return <SetupScreen message={supabaseConfigMessage} />
   if (!authReady) return <Centered><Spinner />Carregando acesso…</Centered>
   if (!session) return <LoginScreen onSubmit={signIn} loading={loading} error={error} />
 
@@ -303,8 +317,8 @@ export default function App() {
   )
 }
 
-function SetupScreen() {
-  return <Centered><div className="login-card"><div className="brand-mark large"><Scissors size={28} /></div><p className="eyebrow">PRIMEIROS PASSOS</p><h1>Conecte seu ateliê</h1><p className="muted">Crie um arquivo <code>.env</code> a partir de <code>.env.example</code> e preencha a URL do projeto Supabase e a chave publicável para começar.</p><div className="setup-hint">As únicas chaves usadas no navegador são as chaves públicas anon/publishable. O banco usa políticas RLS para proteger os dados.</div></div></Centered>
+function SetupScreen({ message }: { message: string }) {
+  return <Centered><div className="login-card"><div className="brand-mark large"><Scissors size={28} /></div><p className="eyebrow">PRIMEIROS PASSOS</p><h1>Conecte seu ateliê</h1><p className="muted">{message}</p><div className="setup-hint">A chave pública anon/publishable é usada no navegador. O banco usa políticas RLS para proteger os dados. Nunca use a chave service_role ou secret no arquivo.</div></div></Centered>
 }
 function LoginScreen({ onSubmit, loading, error }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; loading: boolean; error: string }) {
   return <Centered><form className="login-card" onSubmit={onSubmit}><div className="brand-mark large"><Scissors size={28} /></div><p className="eyebrow">BEM-VINDO AO ATELIÊ</p><h1>Entrar na sua conta</h1><p className="muted">Acesse seus clientes e pedidos com segurança.</p>{error && <Notice kind="error" message={error} />}

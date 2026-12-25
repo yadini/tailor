@@ -213,6 +213,8 @@ node_modules/
 dist/
 coverage/
 .vite/
+.netlify/
+atelie-netlify.zip
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 

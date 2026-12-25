@@ -25,14 +25,28 @@ O aplicativo não cria contas, e a tela de login não oferece cadastro. Para rec
 
 ## Publicar no Netlify
 
+O site publicado acessa o mesmo projeto Supabase configurado no build. Os registros já cadastrados continuam disponíveis ao entrar com a mesma conta Auth no computador e no tablet. O computador pode ficar desligado depois da publicação.
+
+### Publicar a versão local pelo painel
+
+1. Confira que `.env` contém a URL e a chave publicável do projeto que você já está usando.
+2. Execute `npm run build`. O Vite compila os valores públicos em `.env` dentro dos arquivos de `dist`; não é necessário enviar o arquivo `.env` para publicar essa pasta.
+3. Entre na sua conta em [Netlify Drop](https://app.netlify.com/drop). Use o plano gratuito, sem contratar complementos.
+4. Arraste somente a pasta `dist` para a área de publicação. A pasta inclui `_redirects`, `_headers`, os ícones, manifesto e service worker. Se usar `atelie-netlify.zip`, extraia primeiro e envie a pasta que contém `index.html`.
+5. Copie a URL HTTPS criada pelo Netlify e abra-a para conferir o login e seus registros.
+6. No Supabase, em Authentication → URL Configuration, configure essa URL HTTPS como Site URL e adicione-a às Redirect URLs. Mantenha `http://localhost:5173/` e `http://127.0.0.1:5173/` se continuar desenvolvendo localmente. Essas URLs são usadas por confirmações e links de recuperação; o login direto por e-mail e senha usa o mesmo Supabase Auth.
+7. Para atualizar o site, gere `dist` novamente e envie a pasta à área de deploys do **mesmo projeto Netlify**, preservando o endereço já instalado no tablet.
+
+### Publicar a partir do Git
+
 1. Envie este repositório para seu Git remoto.
-2. Importe-o no Netlify. O `netlify.toml` define `npm run build`, diretório `dist` e fallback de rotas.
-3. Cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nas variáveis de ambiente de build do Netlify. Use somente a chave pública.
+2. Importe-o no Netlify. O `netlify.toml` define `npm run build`, diretório `dist`, Node.js 24 e fallback de rotas.
+3. Cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nas variáveis de ambiente de build do Netlify, usando os mesmos valores de `.env`. Use somente a chave pública. O `.env` local não é enviado ao Git e não configura o build remoto automaticamente.
 4. Publique e adicione o domínio Netlify às URLs permitidas no Supabase Auth. O frontend não cria projeto, usuário nem serviço pago.
 
 ## Instalar no Android
 
-Abra a URL publicada em um navegador Chromium no tablet, entre na conta e escolha **Instalar app** ou **Adicionar à tela inicial** no menu do navegador. O manifesto declara nome, ícone, cores e orientação adaptável. A aplicação precisa de internet para login e operações com dados; o cache do PWA cobre a interface estática, sem sincronização offline ou cache dos dados pessoais.
+No Galaxy Tab, abra a URL **HTTPS do Netlify** no Chrome, entre com o mesmo e-mail e senha e escolha **⋮ → Instalar app** ou **Adicionar à tela inicial → Instalar**. O endereço `localhost` serve apenas ao dispositivo no qual o servidor está rodando. Depois de instalar, abra o ícone Meu Ateliê e teste uma inclusão e uma edição. O computador pode estar desligado; a aplicação precisa de internet para login e operações com dados. O manifesto declara nome, ícones, cores e orientação adaptável. O cache do PWA cobre a interface estática, sem sincronização offline ou cache dos dados pessoais.
 
 ## Cópias de segurança e restauração
 
